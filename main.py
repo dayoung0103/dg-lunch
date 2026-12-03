@@ -11,7 +11,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. 앱 제목
+# 2. 앱 제목과 안내 문구
 # ==========================================
 st.title("💗 두근두근 급식실")
 st.subheader("📅 12월 3일(목) 점심 메뉴")
@@ -51,81 +51,94 @@ if "dislikes" not in st.session_state:
 # ==========================================
 for i, menu in enumerate(menus):
 
-    # 메뉴 이름과 버튼을 나란히 배치하기
+    # 메뉴 이름과 두 버튼을 나란히 배치
     col1, col2, col3 = st.columns(
         [4, 1, 1],
         vertical_alignment="center"
     )
 
-    # 왼쪽: 메뉴 이름 표시
+    # 첫 번째 칸: 메뉴 이름
     with col1:
         st.markdown(f"### 🍽️ {menu}")
 
-    # 가운데: 좋아요 버튼
+    # 두 번째 칸: 좋아요 버튼
     with col2:
         if st.button(
             f"❤️ {st.session_state.likes[menu]}",
             key=f"like_{i}",
             use_container_width=True
         ):
-            # 좋아요 수를 1 증가
+            # 좋아요를 누르면 해당 메뉴의 숫자 1 증가
             st.session_state.likes[menu] += 1
             st.rerun()
 
-    # 오른쪽: 싫어요 버튼
+    # 세 번째 칸: 싫어요 버튼
     with col3:
         if st.button(
             f"💔 {st.session_state.dislikes[menu]}",
             key=f"dislike_{i}",
             use_container_width=True
         ):
-            # 싫어요 수를 1 증가
+            # 싫어요를 누르면 해당 메뉴의 숫자 1 증가
             st.session_state.dislikes[menu] += 1
             st.rerun()
 
 # ==========================================
-# 6. 인기 메뉴와 비인기 메뉴 확인
+# 6. 가장 선호하는 급식 메뉴
 # ==========================================
 st.divider()
-st.subheader("🏆 오늘의 급식 반응")
 
-# 좋아요가 가장 많은 메뉴 찾기
+st.subheader("❤️ 가장 선호하는 급식 메뉴")
+
+# 좋아요를 가장 많이 받은 개수 확인
 max_likes = max(st.session_state.likes.values())
 
-# 싫어요가 가장 많은 메뉴 찾기
-max_dislikes = max(st.session_state.dislikes.values())
-
-st.markdown("#### ❤️ 좋아요 인기 메뉴")
-
 if max_likes == 0:
-    st.info("아직 좋아요가 없어요!")
+    st.info("아직 좋아요를 받은 메뉴가 없습니다. 💕")
 else:
+    # 가장 많은 좋아요를 받은 메뉴 찾기
     popular_menus = [
-        menu for menu, count in st.session_state.likes.items()
+        menu
+        for menu, count in st.session_state.likes.items()
         if count == max_likes
     ]
 
+    # 인기 메뉴와 좋아요 개수 출력
     for menu in popular_menus:
-        st.success(f"❤️ {menu} - 좋아요 {max_likes}개")
+        st.success(f"🏆 {menu} - ❤️ 좋아요 {max_likes}개")
 
-st.markdown("#### 💔 싫어요가 많은 메뉴")
+# ==========================================
+# 7. 가장 선호하지 않는 급식 메뉴
+# ==========================================
+st.divider()
+
+st.subheader("💔 가장 선호하지 않는 급식 메뉴")
+
+# 싫어요를 가장 많이 받은 개수 확인
+max_dislikes = max(st.session_state.dislikes.values())
 
 if max_dislikes == 0:
-    st.info("아직 싫어요가 없어요!")
+    st.info("아직 싫어요를 받은 메뉴가 없습니다.")
 else:
+    # 가장 많은 싫어요를 받은 메뉴 찾기
     unpopular_menus = [
-        menu for menu, count in st.session_state.dislikes.items()
+        menu
+        for menu, count in st.session_state.dislikes.items()
         if count == max_dislikes
     ]
 
+    # 비선호 메뉴와 싫어요 개수 출력
     for menu in unpopular_menus:
         st.warning(f"💔 {menu} - 싫어요 {max_dislikes}개")
 
 # ==========================================
-# 7. 전체 투표 수 표시
+# 8. 전체 투표 현황
 # ==========================================
 st.divider()
 
+st.subheader("📊 전체 투표 현황")
+
+# 모든 메뉴의 좋아요와 싫어요 합계 계산
 total_likes = sum(st.session_state.likes.values())
 total_dislikes = sum(st.session_state.dislikes.values())
 
@@ -138,8 +151,8 @@ with col2:
     st.metric("💔 전체 싫어요", f"{total_dislikes}개")
 
 # ==========================================
-# 8. 하단 안내 문구
+# 9. 하단 안내 문구
 # ==========================================
 st.divider()
-st.caption("💗 두근두근 급식실 | 오늘도 맛있는 점심!")
 
+st.caption("💗 두근두근 급식실 | 오늘도 맛있는 점심!")
